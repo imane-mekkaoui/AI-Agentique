@@ -97,3 +97,27 @@ class WorkflowResumeRequest(BaseModel):
     thread_id: str = Field(min_length=1)
     approved: bool
     user_id: str = Field(min_length=1)
+
+
+class BotAskRequest(BaseModel):
+    """Question envoyée par le bot. Le rôle vient du registre, pas du client."""
+
+    telegram_user_id: int
+    question: str = ""
+    photo_b64: str | None = None
+
+
+class BotEquipRequest(BaseModel):
+    """Historique, tickets ou brouillon, identifiés par le compte messagerie."""
+
+    telegram_user_id: int
+    equipment_id: str = ""
+    question: str = ""
+
+
+class BotResumeRequest(BaseModel):
+    """Approbation ou annulation du brouillon en cours."""
+
+    telegram_user_id: int
+    thread_id: str = Field(min_length=1)
+    approved: bool

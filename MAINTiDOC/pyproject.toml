@@ -1,7 +1,7 @@
 [project]
 name = "maintidoc"
-version = "0.1.0"
-description = "MAINTiDOC — assistant documentaire de maintenance (étape 3 : LangGraph + MCP)"
+version = "0.4.0"
+description = "MAINTiDOC — assistant documentaire (étape 4 : bot Telegram, identités, HITL)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -24,6 +24,7 @@ dependencies = [
     "accelerate>=1.1.0",
     "langgraph>=0.6.0",
     "mcp>=1.12.0",
+    "python-telegram-bot>=22.8",
 ]
 
 [project.optional-dependencies]

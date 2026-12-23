@@ -18,9 +18,11 @@ from maintidoc.embeddings import get_embedding_client
 from maintidoc.ingestion.clip_describe import get_clip_describer
 from maintidoc.logging_setup import configure_logging
 
+from maintidoc.api.bot_routes import router as bot_router
 from maintidoc.models import (
     AskRequest,
     AskResponse,
+    UserRole,
     WorkflowRequest,
     WorkflowResumeRequest,
 )
@@ -74,6 +76,7 @@ def root() -> dict[str, str]:
         "ask": "POST /ask (question + photo_b64 optionnel)",
         "workflow": "POST /workflow puis POST /workflow/resume",
         "docs": "/docs",
+        "bot": "POST /bot/* (secret X-Bot-Secret, identité serveur)",
     }
 
 
@@ -81,6 +84,29 @@ def root() -> dict[str, str]:
 def health() -> dict[str, str]:
     """Vérification liveness."""
     return {"status": "ok"}
+
+
+def repondre(question: str, role: UserRole, photo_b64: str | None) -> AskResponse:
+    """Chaîne RAG. Le rôle est déjà décidé par l'appelant."""
+    agent = get_chain()
+    settings = get_settings()
+    caption = None
+    photo_vector = None
+    if photo_b64:
+        raw = base64.b64decode(photo_b64)
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+            tmp.write(raw)
+            photo_path = Path(tmp.name)
+        clip = get_clip_describer(settings.clip_model, settings.embedding_device)
+        caption = describe_photo(photo_path, settings, clip)
+        photo_vector = clip.encode_images([str(photo_path)])[0]
+        photo_path.unlink(missing_ok=True)
+    return agent.invoke(
+        question,
+        role,
+        photo_caption=caption,
+        photo_vector=photo_vector,
+    )
 
 
 @app.post("/ask", response_model=AskResponse)
@@ -92,26 +118,7 @@ def ask(payload: AskRequest) -> AskResponse:
         payload.user_id,
         bool(payload.photo_b64),
     )
-    agent = get_chain()
-    settings = get_settings()
-    caption = None
-    photo_vector = None
-    if payload.photo_b64:
-        raw = base64.b64decode(payload.photo_b64)
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(raw)
-            photo_path = Path(tmp.name)
-        clip = get_clip_describer(settings.clip_model, settings.embedding_device)
-        caption = describe_photo(photo_path, settings, clip)
-        photo_vector = clip.encode_images([str(photo_path)])[0]
-        photo_path.unlink(missing_ok=True)
-    return agent.invoke(
-        payload.question,
-        payload.role,
-        photo_caption=caption,
-        photo_vector=photo_vector,
-    )
-
+    return repondre(payload.question, payload.role, payload.photo_b64)
 
 def _etat_public(thread_id: str) -> dict:
     snap = graphe.get_state({"configurable": {"thread_id": thread_id}})

@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     mcp_url: str = "http://127.0.0.1:8767/mcp"
     mcp_secret: str = "maintidoc-dev-secret"
 
+    identities_path: Path = ROOT / "data" / "identites.yaml"
+    bot_shared_secret: str = ""
+    telegram_bot_token: str = ""
+    maintidoc_api_url: str = "http://127.0.0.1:8001"
+
     def resolve_images(self) -> Path:
         path = Path(self.images_dir)
         return path if path.is_absolute() else ROOT / path
@@ -57,6 +62,10 @@ class Settings(BaseSettings):
 
     def resolve_corpus(self) -> Path:
         path = Path(self.corpus_dir)
+        return path if path.is_absolute() else ROOT / path
+
+    def resolve_identities(self) -> Path:
+        path = Path(self.identities_path)
         return path if path.is_absolute() else ROOT / path
 
     log_level: str = "INFO"

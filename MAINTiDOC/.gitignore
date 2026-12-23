@@ -14,3 +14,7 @@ data/extracted_images/
 .streamlit/
 data/rerank/pairs.jsonl
 data/mcp/tickets.json
+data/bot/
+
+api_boot.log
+

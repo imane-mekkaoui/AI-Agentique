@@ -1,0 +1,11 @@
+.venv
+.pytest_cache
+models
+checkpoints
+data/corpus
+data/extracted_images
+data/mcp/tickets.json
+data/bot
+.env
+**/__pycache__
+**/*.pyc

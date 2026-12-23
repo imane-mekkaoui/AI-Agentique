@@ -1,0 +1,14 @@
+# Comptes autorisés. Remplace telegram_id par l'identifiant affiché par /start.
+utilisateurs:
+  - telegram_id: 1001
+    user_id: tech-demo
+    role: technicien
+    nom: Technicien démo
+  - telegram_id: 1002
+    user_id: op-demo
+    role: operateur
+    nom: Opérateur démo
+  - telegram_id: 1003
+    user_id: sup-demo
+    role: superviseur
+    nom: Superviseur démo

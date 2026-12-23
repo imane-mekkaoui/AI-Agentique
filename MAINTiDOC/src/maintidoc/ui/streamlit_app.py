@@ -1,4 +1,4 @@
-"""Interface Streamlit V3 : documentation + tickets GMAO."""
+"""Interface Streamlit : affichage métier, sans jargon informatique."""
 
 from __future__ import annotations
 
@@ -12,94 +12,114 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 API_URL = os.getenv("MAINTIDOC_API_URL", "http://127.0.0.1:8001")
+ROOT = Path(__file__).resolve().parents[3]
+
+ROLES = {
+    "operateur": "Opérateur (lecture)",
+    "technicien": "Technicien",
+    "superviseur": "Superviseur",
+}
 
 st.set_page_config(page_title="MAINTiDOC", layout="centered")
-st.title("MAINTiDOC — assistant documentaire V3")
-st.caption(
-    "Texte + photographie + tickets GMAO (MCP). "
-    "Aucun diagnostic garanti. Aucun pilotage de machine. "
-    f"API : {API_URL}"
-)
+st.title("MAINTiDOC")
+st.caption("Assistant pour les manuels de maintenance. Aucun pilotage de machine.")
 
-role = st.selectbox(
-    "Rôle utilisateur (droits)",
-    options=["operateur", "technicien", "superviseur"],
-    index=1,
-)
-user_id = st.text_input("Identifiant", value="tech-demo")
-onglet_doc, onglet_gmao = st.tabs(["Documentation", "Ticket GMAO"])
+with st.sidebar:
+    st.subheader("Votre profil")
+    role_label = st.selectbox("Rôle", options=list(ROLES.values()), index=1)
+    role = next(code for code, label in ROLES.items() if label == role_label)
+    user_id = st.text_input("Votre nom", value="tech-demo")
+    st.divider()
+    st.caption("Posez une question sur un manuel, ou préparez un ticket.")
+
+onglet_doc, onglet_gmao = st.tabs(["Poser une question", "Ticket GMAO"])
+
+
+def message_erreur(exc: Exception) -> str:
+    if isinstance(exc, httpx.HTTPStatusError):
+        return "La demande n'a pas pu être traitée. Vérifiez votre question et réessayez."
+    return "Le service est momentanément indisponible. Réessayez dans un instant."
 
 
 def afficher_doc(data: dict) -> None:
-    if data.get("photo_description"):
-        st.subheader("Lecture de la photo")
-        st.write(data["photo_description"])
+    clarification = data.get("clarification")
+    uncertainty = data.get("uncertainty")
+    if clarification or uncertainty == "high":
+        st.warning(
+            clarification
+            or "Les informations du manuel sont insuffisantes. Précisez l'équipement ou la page."
+        )
+    elif uncertainty == "medium":
+        st.info("Réponse partielle : vérifiez aussi le manuel si besoin.")
+    else:
+        st.success("Réponse basée sur les manuels.")
+
+    st.markdown("### Réponse")
+    st.write(data.get("answer", ""))
+
     citations = data.get("citations") or []
-    root = Path(__file__).resolve().parents[3]
     figures = [
         cite
         for cite in citations
         if cite.get("modality") == "image" and cite.get("image_path")
     ]
     if figures:
-        st.subheader("Figure du manuel")
+        st.markdown("### Figure du manuel")
         for cite in figures:
             local = Path(cite["image_path"])
             if not local.is_absolute():
-                local = root / cite["image_path"]
+                local = ROOT / cite["image_path"]
             if local.exists():
                 st.image(
                     str(local),
-                    caption=(
-                        f"{cite['title']} — p.{cite['page']} "
-                        f"({cite['document_id']})"
-                    ),
+                    caption=f"{cite.get('title', 'Manuel')} — page {cite.get('page', '?')}",
                 )
-    st.subheader("Réponse")
-    st.write(data.get("answer", ""))
-    st.caption(f"Incertitude : {data.get('uncertainty', '?')}")
-    if data.get("clarification"):
-        st.warning(data["clarification"])
-    st.subheader("Sources")
+
+    st.markdown("### Où trouver ça dans le manuel")
     if not citations:
-        st.info("Aucune citation (contexte vide ou hors droits).")
+        st.info("Aucune page citée.")
+        return
     for cite in citations:
-        kind = cite.get("modality") or "text"
-        st.markdown(
-            f"- **{cite['title']}** `{cite['document_id']}` "
-            f"v{cite['version']} — page {cite['page']} ({kind})"
-        )
-        st.caption(cite.get("excerpt", ""))
+        titre = cite.get("title") or "Manuel"
+        page = cite.get("page", "?")
+        st.markdown(f"- **{titre}**, page **{page}**")
+        excerpt = (cite.get("excerpt") or "").strip()
+        if excerpt and "description clip" not in excerpt.casefold():
+            st.caption(excerpt[:180] + ("…" if len(excerpt) > 180 else ""))
 
 
 with onglet_doc:
+    st.write("Posez votre question. Vous pouvez joindre une photo de l'équipement.")
     question = st.text_area(
-        "Question technique",
-        height=100,
-        placeholder="Voici une photo du panneau. Que signifie ce voyant orange ?",
+        "Votre question",
+        height=90,
+        placeholder="Ex. : Quelles précautions avant d'ouvrir un variateur Danfoss ?",
         key="q_doc",
     )
-    photo = st.file_uploader("Photographie (optionnel)", type=["png", "jpg", "jpeg", "webp"])
-    if st.button("Demander") and (question.strip() or photo):
+    photo = st.file_uploader("Photo (optionnel)", type=["png", "jpg", "jpeg", "webp"])
+    if st.button("Obtenir une réponse", type="primary") and (question.strip() or photo):
         payload = {
             "question": question.strip()
             or "Que montre cette photographie d'équipement ?",
-            "user_id": user_id,
+            "user_id": user_id.strip() or "tech-demo",
             "role": role,
         }
         if photo is not None:
             payload["photo_b64"] = base64.b64encode(photo.getvalue()).decode("ascii")
-            st.image(photo, caption="Photo envoyée", width=280)
-        with st.spinner("Analyse documentaire…"):
+            st.image(photo, caption="Photo envoyée", width=240)
+        with st.spinner("Recherche dans les manuels…"):
             try:
-                response = httpx.post(f"{API_URL}/ask", json=payload, timeout=240.0)
+                response = httpx.post(f"{API_URL}/ask", json=payload, timeout=420.0)
                 response.raise_for_status()
                 afficher_doc(response.json())
             except httpx.HTTPError as exc:
-                st.error(f"API indisponible : {exc}")
+                st.error(message_erreur(exc))
 
 with onglet_gmao:
-    st.write("Consulte l'historique puis prépare un ticket. La création exige **Approuver**.")
+    st.write(
+        "Consulte l'historique puis prépare un ticket. "
+        "La création exige **Approuver le ticket**."
+    )
     q_gmao = st.text_area(
         "Demande",
         value="Voyant sur VLT FC 302, consulter l'historique et préparer un ticket.",
@@ -111,21 +131,22 @@ with onglet_gmao:
             response = httpx.post(
                 f"{API_URL}/workflow",
                 json={
-                    "question": q_gmao,
-                    "user_id": user_id,
+                    "question": q_gmao.strip() or "Consulter l'historique.",
+                    "user_id": user_id.strip() or "tech-demo",
                     "role": role,
-                    "equipment_id": eq,
+                    "equipment_id": eq.strip(),
                 },
                 timeout=60.0,
             )
             response.raise_for_status()
             st.session_state["gmao"] = response.json()
+            st.rerun()
         except httpx.HTTPError as exc:
-            st.error(f"API indisponible : {exc}")
+            st.error(message_erreur(exc))
 
     data = st.session_state.get("gmao")
     if data:
-        st.caption(f"Fil {data.get('thread_id')} — {data.get('status')}")
+        st.caption(f"Statut : {data.get('status')}")
         st.text(data.get("historique") or "")
         st.text(data.get("tickets_ouverts") or "")
         if data.get("draft_title"):
@@ -140,29 +161,35 @@ with onglet_gmao:
             c1, c2 = st.columns(2)
             with c1:
                 if st.button("Approuver le ticket"):
-                    r = httpx.post(
-                        f"{API_URL}/workflow/resume",
-                        json={
-                            "thread_id": data["thread_id"],
-                            "approved": True,
-                            "user_id": user_id,
-                        },
-                        timeout=30.0,
-                    )
-                    r.raise_for_status()
-                    st.session_state["gmao"] = r.json()
-                    st.rerun()
+                    try:
+                        r = httpx.post(
+                            f"{API_URL}/workflow/resume",
+                            json={
+                                "thread_id": data["thread_id"],
+                                "approved": True,
+                                "user_id": user_id.strip() or "tech-demo",
+                            },
+                            timeout=30.0,
+                        )
+                        r.raise_for_status()
+                        st.session_state["gmao"] = r.json()
+                        st.rerun()
+                    except httpx.HTTPError as exc:
+                        st.error(message_erreur(exc))
             with c2:
                 if st.button("Refuser"):
-                    r = httpx.post(
-                        f"{API_URL}/workflow/resume",
-                        json={
-                            "thread_id": data["thread_id"],
-                            "approved": False,
-                            "user_id": user_id,
-                        },
-                        timeout=30.0,
-                    )
-                    r.raise_for_status()
-                    st.session_state["gmao"] = r.json()
-                    st.rerun()
+                    try:
+                        r = httpx.post(
+                            f"{API_URL}/workflow/resume",
+                            json={
+                                "thread_id": data["thread_id"],
+                                "approved": False,
+                                "user_id": user_id.strip() or "tech-demo",
+                            },
+                            timeout=30.0,
+                        )
+                        r.raise_for_status()
+                        st.session_state["gmao"] = r.json()
+                        st.rerun()
+                    except httpx.HTTPError as exc:
+                        st.error(message_erreur(exc))

@@ -1,4 +1,4 @@
-# MAINTiDOC — étape 2 (texte + photographie)
+# MAINTiDOC — assistant documentaire (étapes 1 à 4)
 
 Assistant documentaire pour techniciens de maintenance. Les réponses sont
 sourcées. Aucun diagnostic garanti, aucun pilotage de machine.
@@ -76,6 +76,20 @@ uv run python -m maintidoc.mcp_server
 Dans Streamlit, onglet **Ticket GMAO** : Consulter GMAO → **Approuver** (technicien) ou lecture seule (opérateur). Détail : `docs/etape3.md`.
 
 Redémarrer l’API après mise à jour du code.
+
+## Étape 4 — Bot Telegram
+
+Même environnement `uv` que ci-dessus (`projet/.venv`). Détail : `docs/etape4.md`.
+
+```powershell
+uv sync --extra dev
+uv run uvicorn maintidoc.api.app:app --app-dir src --host 127.0.0.1 --port 8001
+uv run python -m maintidoc.bot.telegram_bot
+```
+
+Renseigne `TELEGRAM_BOT_TOKEN` et `BOT_SHARED_SECRET` dans `.env`. Le rôle vient de `data/identites.yaml`, pas du message. `/approve` seul crée le ticket.
+
+`docker compose up -d` lance Qdrant. `docker compose --profile integre up -d --build` ajoute l'API et le bot.
 
 ## Tests
 
