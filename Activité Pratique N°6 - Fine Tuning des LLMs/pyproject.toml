@@ -1,0 +1,19 @@
+[project]
+name = "lab-finetune-v1"
+version = "0.1.0"
+description = "AP6 — Fine-tuning LoRA Qwen2.5-1.5B-Instruct (classification JSON)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "accelerate>=1.1.0",
+    "datasets>=3.0.0",
+    "ipykernel>=6.29.0",
+    "peft>=0.13.0",
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+    "trl>=0.12.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

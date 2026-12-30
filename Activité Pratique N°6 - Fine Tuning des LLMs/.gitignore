@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+outputs/
+adapters/
+merged/
+*.bin
+*.safetensors
+.DS_Store
+.env
