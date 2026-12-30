@@ -1,0 +1,122 @@
+[
+  {
+    "image": "facture_essai_01.png",
+    "label": {
+      "numero": "ESSAI-2027-001",
+      "date": "2027-02-04",
+      "date_echeance": "2027-03-06",
+      "mode_paiement": "Virement",
+      "devise": "MAD",
+      "fournisseur": {
+        "nom": "Atlas Bureau SARL",
+        "adresse": "14, rue Al Qods",
+        "ville": "Rabat"
+      },
+      "client": {
+        "nom": "Atelier Tifawt",
+        "adresse": "23, avenue du Parc",
+        "ville": "Meknès"
+      },
+      "lignes": [
+        {
+          "designation": "Cahier à spirale",
+          "quantite": 12,
+          "prix_unitaire_ht": 17.5,
+          "montant_ht": 210.0
+        },
+        {
+          "designation": "Ramette de papier A4",
+          "quantite": 3,
+          "prix_unitaire_ht": 69.9,
+          "montant_ht": 209.7
+        }
+      ],
+      "total_ht": 419.7,
+      "taux_tva": 20,
+      "montant_tva": 83.94,
+      "total_ttc": 503.64
+    }
+  },
+  {
+    "image": "facture_essai_02.png",
+    "label": {
+      "numero": "ESSAI-2027-002",
+      "date": "2027-02-11",
+      "date_echeance": "2027-02-25",
+      "mode_paiement": "Chèque",
+      "devise": "MAD",
+      "fournisseur": {
+        "nom": "Rif Connect SARL",
+        "adresse": "58, rue Al Massira",
+        "ville": "Tanger"
+      },
+      "client": {
+        "nom": "École Anir",
+        "adresse": "7, boulevard des Écoles",
+        "ville": "Tétouan"
+      },
+      "lignes": [
+        {
+          "designation": "Câble réseau 5 m",
+          "quantite": 5,
+          "prix_unitaire_ht": 48.0,
+          "montant_ht": 240.0
+        },
+        {
+          "designation": "Adaptateur USB-C",
+          "quantite": 2,
+          "prix_unitaire_ht": 245.5,
+          "montant_ht": 491.0
+        },
+        {
+          "designation": "Support écran",
+          "quantite": 1,
+          "prix_unitaire_ht": 325.0,
+          "montant_ht": 325.0
+        }
+      ],
+      "total_ht": 1056.0,
+      "taux_tva": 20,
+      "montant_tva": 211.2,
+      "total_ttc": 1267.2
+    }
+  },
+  {
+    "image": "facture_essai_03.png",
+    "label": {
+      "numero": "ESSAI-2027-003",
+      "date": "2027-02-15",
+      "date_echeance": "2027-03-17",
+      "mode_paiement": "Espèces",
+      "devise": "MAD",
+      "fournisseur": {
+        "nom": "Sous Massa Services",
+        "adresse": "3, avenue des Palmiers",
+        "ville": "Agadir"
+      },
+      "client": {
+        "nom": "Maison Itri",
+        "adresse": "102, rue des Oliviers",
+        "ville": "Taroudant"
+      },
+      "lignes": [
+        {
+          "designation": "Classeur cartonné",
+          "quantite": 7,
+          "prix_unitaire_ht": 32.5,
+          "montant_ht": 227.5
+        },
+        {
+          "designation": "Étiquette adhésive",
+          "quantite": 20,
+          "prix_unitaire_ht": 3.25,
+          "montant_ht": 65.0
+        }
+      ],
+      "total_ht": 292.5,
+      "taux_tva": 20,
+      "montant_tva": 58.5,
+      "total_ttc": 351.0
+    }
+  }
+]

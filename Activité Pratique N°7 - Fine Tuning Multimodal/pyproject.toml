@@ -1,0 +1,24 @@
+[project]
+name = "lab-finetune-vl-v1"
+version = "0.1.0"
+description = "AP7 — Fine-tuning multimodal Qwen2.5-VL-3B (extraction factures JSON)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "accelerate>=1.1.0",
+    "datasets>=3.0.0",
+    "ipykernel>=6.29.0",
+    "matplotlib>=3.9.0",
+    "pandas>=2.2.0",
+    "peft>=0.13.0",
+    "pillow>=10.0.0",
+    "qwen-vl-utils>=0.0.8",
+    "torch>=2.4.0",
+    "torchvision>=0.19.0",
+    "transformers>=4.49.0",
+    "trl>=0.12.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
