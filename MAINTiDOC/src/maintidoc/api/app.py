@@ -65,6 +65,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="MAINTiDOC", version="0.1.0", lifespan=lifespan)
+app.include_router(bot_router)
 
 
 @app.get("/")

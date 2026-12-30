@@ -1,6 +1,13 @@
-# Comptes autorisés. Remplace telegram_id par l'identifiant affiché par /start.
+# Comptes Telegram autorisés. Remplace telegram_id par l'identifiant
+# affiché par /start. Un id absent est refusé.
+# 1001 / 1002 / 1003 : comptes de démo (tests).
+# 6489527902 : compte réel (technicien).
 utilisateurs:
   - telegram_id: 1001
+    user_id: tech-demo
+    role: technicien
+    nom: Technicien démo
+  - telegram_id: 6489527902
     user_id: tech-demo
     role: technicien
     nom: Technicien démo
